@@ -250,6 +250,19 @@ asyncio.run( custom_site() )
         playback_session();
         function unlock_audio() {
             playback_session();
+            // müzik (pygame.mixer.music) tarayıcıda <audio> ile çalıyor; iPhone/iPad dokunuştan
+            // önce başlatmaya izin vermiyor: duran döngülü müziği dokunuşta yeniden başlat
+            try {
+                const MM = window.MM || {};
+                for (const k in MM) {
+                    const t = MM[k];
+                    if (t && t.media && t.media instanceof HTMLMediaElement && t.media.paused
+                            && t.loops < 0) {
+                        const p = t.media.play();
+                        if (p && p.catch) p.catch(() => {});
+                    }
+                }
+            } catch (e) {}
             for (const c of ctxs) {
                 if (c.state === "running") continue;
                 try { c.resume().catch(() => {}); } catch (e) {}
