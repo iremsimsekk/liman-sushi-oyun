@@ -257,7 +257,7 @@ asyncio.run( custom_site() )
                 for (const k in MM) {
                     const t = MM[k];
                     if (t && t.media && t.media instanceof HTMLMediaElement && t.media.paused
-                            && t.loops < 0) {
+                            && t.loops < 0 && window.liman_music_on !== false) {
                         const p = t.media.play();
                         if (p && p.catch) p.catch(() => {});
                     }
@@ -276,6 +276,24 @@ asyncio.run( custom_site() )
         }
         for (const t of ["touchend", "click", "keydown", "mousedown"])
             document.addEventListener(t, unlock_audio, true);
+
+        // oyun müziği aç/kapat (iPhone/iPad ses seviyesini değiştirmeye izin vermiyor)
+        window.liman_set_music = function (on) {
+            window.liman_music_on = !!on;
+            try {
+                const MM = window.MM || {};
+                for (const k in MM) {
+                    const t = MM[k];
+                    if (!(t && t.media && t.media instanceof HTMLMediaElement && t.loops < 0)) continue;
+                    if (on && t.media.paused) {
+                        const p = t.media.play();
+                        if (p && p.catch) p.catch(() => {});
+                    } else if (!on && !t.media.paused) {
+                        t.media.pause();
+                    }
+                }
+            } catch (e) {}
+        };
     })();
 
 
