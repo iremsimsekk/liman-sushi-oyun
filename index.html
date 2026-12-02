@@ -228,6 +228,17 @@ asyncio.run( custom_site() )
 --><script type="application/javascript">
     // iPhone sesi: oyunun ses bağlamları dokunuştan önce açılıyor ve Safari onları kapalı tutuyor.
     // Her dokunuşta (touchend/click: iPhone'un kabul ettiği hareketler) kapalı olanı yeniden aç.
+    // iPhone/iPad dokunuştan önce ses çalmayı reddeder (NotAllowedError). Bu beklenen bir durum:
+    // pygbag'in her reddi "Error occurred" kutusu olarak göstermesini engelle.
+    window.addEventListener("unhandledrejection", function (e) {
+        const r = e.reason || {};
+        if (r.name === "NotAllowedError" || r.name === "AbortError"
+                || /not allowed|denied permission|interrupted/i.test(String(r.message || ""))) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }, true);
+
     (function () {
         const ctxs = [];
         window.__audio_ctxs = ctxs;
